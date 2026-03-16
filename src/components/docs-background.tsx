@@ -1,4 +1,9 @@
-const DocsBackground = () => (
+import { memo } from 'react'
+
+// ⚡ Bolt: Wrapped static SVG in React.memo() to prevent expensive
+// Virtual DOM reconciliation of 100+ SVG nodes when the parent page re-renders.
+// Since this component accepts no props and never changes, memoization is completely safe.
+const DocsBackground = memo(() => (
   <span
     className='absolute inset-0 z-[-1] h-[64rem] max-h-screen overflow-hidden'
     style={{
@@ -92,6 +97,6 @@ const DocsBackground = () => (
       </defs>
     </svg>
   </span>
-)
+))
 
 export default DocsBackground
