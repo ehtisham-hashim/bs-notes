@@ -1,0 +1,3 @@
+## 2024-05-21 - [Cache fumadocs getPages() iteration]
+**Learning:** `source.getPages()` and iterating over it to produce strings takes CPU time (O(N)), but for things like `.txt` LLM prompts, the text is completely static and derived from the MDX/page-tree structure which never changes per request. Generating it synchronously on every chat API call is an unnecessary performance penalty.
+**Action:** When deriving completely static information from the list of all `fumadocs` pages (e.g. `source.getPages()`), memoize the result at the module-level so that the O(N) iteration and string concatenation only occurs once when the server boots, and all subsequent API requests simply return the O(1) cached value.
