@@ -14,6 +14,8 @@ export function normalize(url: string) {
   return url
 }
 
+const treeCache = new WeakMap<Root, { true?: Map<string, Item>; false?: Map<string, Item> }>()
+
 export function findPage(
   tree: Root,
   url: string,
@@ -22,19 +24,39 @@ export function findPage(
   }
 ): Item | undefined {
   const { separateRoot = true } = options ?? {}
-  const roots = separateRoot ? getPageTreeRoots(tree) : [tree]
-  if (tree.fallback) {
-    roots.push(tree.fallback)
+
+  let treeMaps = treeCache.get(tree)
+  if (!treeMaps) {
+    treeMaps = {}
+    treeCache.set(tree, treeMaps)
   }
 
-  for (const root of roots) {
-    const list = flattenTree(root.children)
-    const page = list.find((item) => item.url === normalize(url))
+  const key = separateRoot ? 'true' : 'false'
+  let pageMap = treeMaps[key]
 
-    if (page) {
-      return page
+  if (!pageMap) {
+    pageMap = new Map<string, Item>()
+    const roots = separateRoot ? getPageTreeRoots(tree) : [tree]
+    if (tree.fallback) {
+      roots.push(tree.fallback)
     }
+
+    for (const root of roots) {
+      const list = flattenTree(root.children)
+      for (const item of list) {
+        if (item.url) {
+          const normalized = normalize(item.url)
+          // Pre-compute normalized URL for faster lookups, but only keep the first match
+          // to match the previous list.find() behavior exactly.
+          if (!pageMap.has(normalized)) {
+            pageMap.set(normalized, item)
+          }
+        }
+      }
+    }
+
+    treeMaps[key] = pageMap
   }
 
-  return
+  return pageMap.get(normalize(url))
 }
