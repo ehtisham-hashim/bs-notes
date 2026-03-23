@@ -1,0 +1,3 @@
+## 2024-05-19 - [Cached `getLLMsTxt` API Optimization]
+**Learning:** `source.getPages()` and documentation text iteration runs synchronously on every API request. Generating massive text dynamically using loops and maps from `getPages()` causes significant blocking and memory allocations, particularly since the API uses `streamText` on every `POST /api/chat`.
+**Action:** Always memoize/cache heavy computation involving `source.getPages()` if the result is completely static throughout runtime to reduce per-request overhead and memory pressure.
