@@ -4,24 +4,36 @@ import { z } from 'zod'
 import { categories } from '@/lib/constants'
 import { source } from '@/lib/source'
 
+// Cache the search indexes at the module level.
+// This prevents concurrent requests from all trying to synchronously parse
+// markdown files via source.getPages().
+let cachedIndexesPromise: Promise<any[]> | null = null
+
 const server = initAdvancedSearch({
   language: 'english',
   indexes: async () => {
-    const pages = source.getPages()
-    const indexes = await Promise.all(
-      pages.map(async (page) => {
-        const { structuredData } = await page.data.load()
-        return {
-          id: page.url,
-          title: page.data.title,
-          description: page.data.description,
-          structuredData: structuredData ?? undefined,
-          url: page.url,
-          tag: page.path.split('/')[0],
-        }
-      })
-    )
-    return indexes
+    if (cachedIndexesPromise) {
+      return cachedIndexesPromise
+    }
+
+    cachedIndexesPromise = (async () => {
+      const pages = source.getPages()
+      return Promise.all(
+        pages.map(async (page) => {
+          const { structuredData } = await page.data.load()
+          return {
+            id: page.url,
+            title: page.data.title,
+            description: page.data.description,
+            structuredData: structuredData ?? undefined,
+            url: page.url,
+            tag: page.path.split('/')[0],
+          }
+        })
+      )
+    })()
+
+    return cachedIndexesPromise
   },
 })
 

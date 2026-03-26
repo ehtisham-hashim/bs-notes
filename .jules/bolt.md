@@ -1,0 +1,3 @@
+## 2024-05-24 - Module-level Memoization for Fumadocs getPages() in Serverless API Routes
+**Learning:** Fumadocs' `source.getPages()` is an expensive synchronous operation that parses all static markdown files. Calling it directly in the scope of dynamic API handlers (like search or chat endpoints) causes severe CPU and memory bottlenecks because the markdown is re-parsed on every single incoming request.
+**Action:** Always memoize or cache the results of `source.getPages()` (and the `Promise` that processes its output) at the module level in serverless API routes to ensure the expensive parsing is only done once per cold start.
