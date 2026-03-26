@@ -1,7 +1,12 @@
 import { categories } from '@/lib/constants'
 import { source } from '@/lib/source'
 
+// ⚡ Bolt: Cache llms.txt at the module level to avoid parsing all markdown files on every chat request
+let cachedLLMsTxt: string | null = null
+
 export function getLLMsTxt() {
+  if (cachedLLMsTxt) return cachedLLMsTxt
+
   const scanned: string[] = []
   scanned.push('# Docs')
 
@@ -19,5 +24,6 @@ export function getLLMsTxt() {
     scanned.push(value.join('\n'))
   }
 
-  return scanned.join('\n\n')
+  cachedLLMsTxt = scanned.join('\n\n')
+  return cachedLLMsTxt
 }
