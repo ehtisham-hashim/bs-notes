@@ -1,7 +1,14 @@
 import { categories } from '@/lib/constants'
 import { source } from '@/lib/source'
 
+let memoizedLLMsTxt: string | null = null;
+
 export function getLLMsTxt() {
+  // Return memoized result if it exists to avoid expensive source.getPages() call
+  if (memoizedLLMsTxt) {
+    return memoizedLLMsTxt;
+  }
+
   const scanned: string[] = []
   scanned.push('# Docs')
 
@@ -19,5 +26,6 @@ export function getLLMsTxt() {
     scanned.push(value.join('\n'))
   }
 
-  return scanned.join('\n\n')
+  memoizedLLMsTxt = scanned.join('\n\n');
+  return memoizedLLMsTxt;
 }

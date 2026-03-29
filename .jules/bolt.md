@@ -1,0 +1,3 @@
+## 2024-05-18 - [Expensive Sync Calls in API Routes]
+**Learning:** In serverless environments, calling `source.getPages()` in API routes triggers a synchronous parse of all static markdown files, leading to high CPU usage and long latency.
+**Action:** Use module-level memoization for the results of static data parsing (like `source.getPages()`) to ensure the expensive operation only runs on the first request for a cold start instance, significantly improving subsequent request latency.
