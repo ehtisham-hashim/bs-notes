@@ -1,7 +1,15 @@
 import { categories } from '@/lib/constants'
 import { source } from '@/lib/source'
 
+// Cache the LLM text result at the module level to avoid calling
+// the expensive synchronous `source.getPages()` on every request.
+let cachedLLMsTxt: string | null = null;
+
 export function getLLMsTxt() {
+  if (cachedLLMsTxt) {
+    return cachedLLMsTxt;
+  }
+
   const scanned: string[] = []
   scanned.push('# Docs')
 
@@ -19,5 +27,6 @@ export function getLLMsTxt() {
     scanned.push(value.join('\n'))
   }
 
-  return scanned.join('\n\n')
+  cachedLLMsTxt = scanned.join('\n\n')
+  return cachedLLMsTxt;
 }
