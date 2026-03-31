@@ -1,7 +1,14 @@
 import { categories } from '@/lib/constants'
 import { source } from '@/lib/source'
 
+let cachedLLMsTxt: string | null = null
+
 export function getLLMsTxt() {
+  // Memoize the result to avoid parsing markdown files on every chat request
+  if (cachedLLMsTxt !== null) {
+    return cachedLLMsTxt
+  }
+
   const scanned: string[] = []
   scanned.push('# Docs')
 
@@ -19,5 +26,6 @@ export function getLLMsTxt() {
     scanned.push(value.join('\n'))
   }
 
-  return scanned.join('\n\n')
+  cachedLLMsTxt = scanned.join('\n\n')
+  return cachedLLMsTxt
 }
