@@ -1,0 +1,3 @@
+## 2024-11-20 - Memoizing source.getPages() in Serverless Endpoints
+**Learning:** In Fumadocs, `source.getPages()` is an expensive synchronous operation that parses all static markdown files. In a serverless/Next.js API route environment (like `src/app/api/chat/utils/llms.ts`), calling it repeatedly on every request leads to severe memory and CPU bottlenecks.
+**Action:** Always cache or memoize the output of `source.getPages()` at the module level in serverless API routes to prevent unnecessary, blocking re-parsing for data that doesn't change during the lifecycle of the serverless function execution.
