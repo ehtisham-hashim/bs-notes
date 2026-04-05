@@ -1,0 +1,3 @@
+## 2025-04-05 - [Module-Level Caching for FumaDocs getPages()]
+**Learning:** FumaDocs `source.getPages()` is an expensive synchronous operation that parses static markdown files. Calling it in serverless API routes without memoization creates a CPU/memory bottleneck under load.
+**Action:** Always memoize or cache the results of `source.getPages()` at the module level in API routes, such as in the `getLLMsTxt()` utility.
