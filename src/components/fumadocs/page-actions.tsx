@@ -54,6 +54,7 @@ export function LLMCopyButton({
 
   return (
     <button
+      aria-label="Copy Markdown"
       className={cn(
         buttonVariants({
           color: 'secondary',
